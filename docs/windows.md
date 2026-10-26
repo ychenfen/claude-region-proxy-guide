@@ -4,6 +4,8 @@
 
 这是跨机器接手清单，不是安装包。仓库已有一台 Windows 的[三路固定出口实施](2026-10-04-windows-fixed-egress.md)和[有限验收记录](2026-10-04-verification.md)；不能将那台机器的结果视为所有 Windows、WSL 或当前四路公开模板均已验收。
 
+2026-10-26 的后续 Windows 案例见[搬瓦工 AnyTLS 前置与整机保护](2026-10-26-bwh-windows-chain.md)，[验收结果](2026-10-26-verification.md)单独记录。该案例采用全局固定链，与本仓库此前规则模式多路中转示例是不同部署，不能把两份增强脚本叠加使用。
+
 ## 只读清点
 
 - Windows、Codex、Claude Code、代理客户端/内核版本与配置入口。

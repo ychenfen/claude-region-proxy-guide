@@ -110,17 +110,19 @@ const files=[...new Set(listing.stdout.split('\0').filter(Boolean))].filter(f=>f
 test('no private images, IDE metadata or recovery archives in publishable tree', () => {
   for(const f of files)assert.ok(!/^(?:images|链式代理脚本images|\.idea|private|reports|backups)\/|\.(?:png|jpe?g|zip|bak|before|ledger\.json)$/i.test(f),'Review file: '+f);
 });
-// Public resolver only: documented bootstrap exception, not a private endpoint.
-const allowedIPs=new Set(['127.0.0.1','127.0.0.0','10.0.0.0','172.16.0.0','192.168.0.0','169.254.0.0','224.0.0.0','1.1.1.1','8.8.8.8','223.5.5.5']);
+// Resolver, loopback, network prefixes, unspecified/broadcast and TUN benchmark addresses only.
+// Real deployment endpoints still require RFC 5737 documentation replacements.
+const allowedIPs=new Set(['0.0.0.0','255.255.255.255','198.18.0.1','127.0.0.1','127.0.0.0','10.0.0.0','172.16.0.0','192.168.0.0','169.254.0.0','224.0.0.0','1.1.1.1','8.8.8.8','223.5.5.5']);
 function isPublicExampleIP(ip) {return allowedIPs.has(ip)||/^(?:192\.0\.2|198\.51\.100|203\.0\.113)\./.test(ip);}
 test('privacy scan: IP allowlist, private paths, credential patterns', () => {
   for(const f of files) {
     const text=fs.readFileSync(path.join(root,f),'utf8');
     for(const ip of text.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g)||[]) {
-      // The invalid-address unit test is deliberately non-routable, not a real deployment.
-      assert.ok(isPublicExampleIP(ip)||(f==='tests/verify.cjs'&&ip==='999.0.0.1'),'Review IP in '+f);
+      // Four-part app versions with an octet above 255 are not valid IPv4 endpoints.
+      if(ip.split('.').some(octet=>Number(octet)>255))continue;
+      assert.ok(isPublicExampleIP(ip),'Review IP in '+f);
     }
-    for(const expression of [/\/(?:Users|home)\/[A-Za-z0-9._-]+\//,/\bsk-(?:ant-)?[A-Za-z0-9_-]{20,}/,/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,/https?:\/\/[^\s/@]+:[^\s/@]+@/])assert.ok(!expression.test(text),'Sensitive pattern in '+f);
+    for(const expression of [/\/(?:Users|home)\/[A-Za-z0-9._-]+\//,/\b[A-Za-z]:\\Users\\(?!Public\\|Default\\)[^\\\r\n]+\\/i,/\bS-1-5-21-\d+-\d+-\d+-\d+\b/,/\bsk-(?:ant-)?[A-Za-z0-9_-]{20,}/,/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,/https?:\/\/[^\s/@]+:[^\s/@]+@/])assert.ok(!expression.test(text),'Sensitive pattern in '+f);
     for(const match of text.matchAll(/\b(?:password|token|secret)\s*[:=]\s*['"]([^'"\r\n]+)['"]/g))assert.ok(
       (f==='tests/verify.cjs'&&match[1]==='TEST_ONLY_NOT_A_SECRET') ||
       (f==='tests/fixed-egress-failover.test.cjs'&&['TEST_ONLY_PASSWORD','TEST_ONLY_RELAY'].includes(match[1])),

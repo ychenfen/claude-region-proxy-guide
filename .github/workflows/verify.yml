@@ -19,3 +19,7 @@ jobs:
         run: node tests/verify.cjs
       - name: Check fixed-egress relay failover template
         run: node --test tests/fixed-egress-failover.test.cjs
+      - name: Check VPS and Windows fixed-chain templates
+        run: node --test tests/bwh-anytls.test.cjs
+      - name: Check VPS deployment shell syntax
+        run: bash -n examples/bwh-anytls/deploy.sh

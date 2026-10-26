@@ -1,0 +1,81 @@
+{
+  "mixed-port": 7897,
+  "allow-lan": false,
+  "bind-address": "127.0.0.1",
+  "mode": "global",
+  "log-level": "warning",
+  "ipv6": false,
+  "profile": {
+    "store-selected": true
+  },
+  "tun": {
+    "enable": true,
+    "stack": "gvisor",
+    "device": "FixedEgressTun",
+    "auto-route": true,
+    "strict-route": true,
+    "auto-detect-interface": true,
+    "dns-hijack": [
+      "any:53",
+      "tcp://any:53"
+    ]
+  },
+  "dns": {
+    "enable": true,
+    "listen": "127.0.0.1:1053",
+    "ipv6": false,
+    "enhanced-mode": "fake-ip",
+    "fake-ip-range": "198.18.0.1/16",
+    "respect-rules": true,
+    "nameserver": [
+      "https://1.1.1.1/dns-query#GLOBAL",
+      "https://8.8.8.8/dns-query#GLOBAL"
+    ],
+    "proxy-server-nameserver": [
+      "https://1.1.1.1/dns-query#GLOBAL",
+      "https://8.8.8.8/dns-query#GLOBAL"
+    ]
+  },
+  "proxies": [
+    {
+      "name": "BWH-DC9-AnyTLS",
+      "type": "anytls",
+      "server": "192.0.2.20",
+      "port": 443,
+      "password": "SET_ANYTLS_PASSWORD_LOCALLY",
+      "sni": "bwh-front.local",
+      "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+      "skip-cert-verify": false,
+      "client-fingerprint": "chrome",
+      "udp": false,
+      "idle-session-check-interval": 30,
+      "idle-session-timeout": 30,
+      "min-idle-session": 0
+    },
+    {
+      "name": "US_EXIT",
+      "type": "socks5",
+      "server": "203.0.113.10",
+      "port": 1080,
+      "username": "SET_SOCKS_USERNAME_LOCALLY",
+      "password": "SET_SOCKS_PASSWORD_LOCALLY",
+      "dialer-proxy": "BWH-DC9-AnyTLS",
+      "udp": false
+    }
+  ],
+  "proxy-groups": [
+    {
+      "name": "GLOBAL",
+      "type": "select",
+      "proxies": [
+        "US_EXIT"
+      ],
+      "default-selected": "US_EXIT",
+      "empty-fallback": "REJECT",
+      "disable-udp": true
+    }
+  ],
+  "rules": [
+    "MATCH,GLOBAL"
+  ]
+}

@@ -11,6 +11,7 @@
 | 需求 | 文档 |
 | --- | --- |
 | 中转、固定出口、VPS 分别做什么 | 本页“方案原理”和“成本” |
+| 搬瓦工 VPS 作 AnyTLS 前置，Windows 固定链与整机防直连 | [2026-10-26 完整部署记录](docs/2026-10-26-bwh-windows-chain.md) · [配置与脚本](examples/bwh-anytls/README.md) · [验收结果](docs/2026-10-26-verification.md) |
 | 固定整机业务出口、处理 DNS / UDP / IPv6 | [固定出口与系统保护](docs/fixed-egress.md) |
 | AdsPower 自配 SOCKS5，电脑仅提供中转 | [AdsPower 双层代理接法](docs/adspower.md) |
 | 配置另一台 Windows 电脑 | [Windows 接手清单](docs/windows.md) |
