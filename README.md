@@ -10,6 +10,7 @@
 
 | 需求 | 文档 |
 | --- | --- |
+| Google / Gemini / Antigravity 登录卡 `96831` 短信验证（`+86` 接码方案） | [2026-11-09 接码验证图文实测](docs/2026-11-09-google-gemini-sms-verification.md) · 本页“附：Google 短信验证方案” |
 | 中转、固定出口、VPS 分别做什么 | 本页“方案原理”和“成本” |
 | 搬瓦工 VPS 作 AnyTLS 前置，Windows 固定链与整机防直连 | [2026-10-26 完整部署记录](docs/2026-10-26-bwh-windows-chain.md) · [配置与脚本](examples/bwh-anytls/README.md) · [验收结果](docs/2026-10-26-verification.md) |
 | 固定整机业务出口、处理 DNS / UDP / IPv6 | [固定出口与系统保护](docs/fixed-egress.md) |
@@ -118,6 +119,30 @@ TCP、DNS、UDP/STUN、IPv6、WebRTC 分开检查。HTTP 出口正确不证明�
 **经常卡住，优化线路 VPS 会不会好？**
 
 可能改善本机到中转的路由，但不能修复出口拥堵、服务端故障或浏览器配置。记录故障时的 DNS、失败率、请求耗时和长连接中断，再比较同一出口、同一时段的候选中转。没有对照测试就不能给出提速比例。
+
+## 附：Google / Gemini / Antigravity 登录卡设备短信验证（`96831` 尚未送达）解决方案
+
+如果放弃折腾容易封号的 Claude，改用 **Google Gemini** 或 **Google Antigravity IDE**（`Gemini 4 Argon`），在登录 Google 账号触发身份验证时，经常会遇到**向 `96831` 发送短信一直提示「❗尚未送达」、验证页面无限转圈（这可能需要一些时间）**的问题。完整图文见 [2026-11-09 接码验证实测记录](docs/2026-11-09-google-gemini-sms-verification.md)。
+
+### 1. 为什么一直发不出去？（验证身份的两个选项）
+
+Google 的电话号码身份验证分为两个选项：
+
+- **选项一（要求你主动发短信给官方 / 上行验证）**：页面提示 `为安全起见，Google 需要验证您的设备或电话号码`，并拉起手机短信向 `96831` 发送 `原样发送此消息。(随机令牌)`。中国大陆（`+86`）手机号无法向 `96831` 发送该类跨网验证短信，会一直报错**「尚未送达」**，导致验证页无限转圈。
+- **选项二（官方给你发短信验证 / 下行接码）**：由 Google 官方给你的手机号下发 6 位数字验证码短信，填回页面完成核验。
+
+| 选项一失败：向 `96831` 主动发短信提示「尚未送达」 | 页面表现：Google 验证页无限转圈 |
+| :---: | :---: |
+| ![向 96831 主动发短信失败](docs/assets/01-google-sms-outbound-96831-failed.jpg) | ![Google 验证页无限转圈](docs/assets/02-google-device-verification-spinner.jpg) |
+
+### 2. 怎么切到「官方发短信接码」（支持 `+86` 中国手机号）？
+
+1. **开启全局代理（Global）**：将代理客户端切成全局模式，防止认证域名分流遗漏。
+2. **从 Google Cloud Shell 入口登录**：在浏览器打开 **`https://shell.cloud.google.com`** 并登录 Google 账号。
+3. **选择第二个验证选项（接码验证）**：该入口支持中国大陆（`+86`）短信接收方式。验证身份时**不要选第一个「主动发短信给官方」**，而是选**第二个选项「官方给你发短信验证（接收验证码）」**，填入 `+86` 手机号即可正常收到验证码并登录成功。
+4. **直接使用 Gemini / Antigravity**：验证通过后即可直接登录 Gemini 及 Antigravity IDE（底层调用 `Gemini 4 Argon`）：
+
+![Antigravity IDE 登录成功并使用 Gemini 4 Argon](docs/assets/03-antigravity-gemini-4-argon-login.jpg)
 
 ## 成本
 

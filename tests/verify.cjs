@@ -107,8 +107,16 @@ test('Claude proxy fragment preserves eight case-sensitive env keys', () => {
 const listing=spawnSync('git',['ls-files','--cached','--others','--exclude-standard','-z'],{cwd:root,encoding:'utf8'});
 if(listing.status!==0)throw Error('Run tests from a Git checkout; cannot enumerate publishable files.');
 const files=[...new Set(listing.stdout.split('\0').filter(Boolean))].filter(f=>fs.existsSync(path.join(root,f)));
+const allowedDocAssets=new Set([
+  'docs/assets/01-google-sms-outbound-96831-failed.jpg',
+  'docs/assets/02-google-device-verification-spinner.jpg',
+  'docs/assets/03-antigravity-gemini-4-argon-login.jpg'
+]);
 test('no private images, IDE metadata or recovery archives in publishable tree', () => {
-  for(const f of files)assert.ok(!/^(?:images|链式代理脚本images|\.idea|private|reports|backups)\/|\.(?:png|jpe?g|zip|bak|before|ledger\.json)$/i.test(f),'Review file: '+f);
+  for(const f of files) {
+    if(allowedDocAssets.has(f))continue;
+    assert.ok(!/^(?:images|链式代理脚本images|\.idea|private|reports|backups)\/|\.(?:png|jpe?g|zip|bak|before|ledger\.json)$/i.test(f),'Review file: '+f);
+  }
 });
 // Resolver, loopback, network prefixes, unspecified/broadcast and TUN benchmark addresses only.
 // Real deployment endpoints still require RFC 5737 documentation replacements.
@@ -116,6 +124,7 @@ const allowedIPs=new Set(['0.0.0.0','255.255.255.255','198.18.0.1','127.0.0.1','
 function isPublicExampleIP(ip) {return allowedIPs.has(ip)||/^(?:192\.0\.2|198\.51\.100|203\.0\.113)\./.test(ip);}
 test('privacy scan: IP allowlist, private paths, credential patterns', () => {
   for(const f of files) {
+    if(allowedDocAssets.has(f))continue;
     const text=fs.readFileSync(path.join(root,f),'utf8');
     for(const ip of text.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g)||[]) {
       // Four-part app versions with an octet above 255 are not valid IPv4 endpoints.

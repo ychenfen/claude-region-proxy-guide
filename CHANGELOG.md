@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2026-11-09：Google / Gemini / Antigravity 登录短信验证（`shell.cloud.google.com` 接码方案）
+
+- 新增 [2026-11-09 Google / Gemini / Antigravity 短信验证实测教程](docs/2026-11-09-google-gemini-sms-verification.md) 并在主页补充图文说明。
+- 区分 Google 身份验证的两个选项：选项一（用户主动向 `96831` 发短信，国内手机号提示「尚未送达」导致页面无限转圈）与选项二（官方下发验证码短信接码）。
+- 记录开启全局代理访问 `https://shell.cloud.google.com` 触发中国大陆（`+86`）手机号下行接码验证、进而登录 Gemini 与 Antigravity IDE（`Gemini 4 Argon`）的完整流程。
+- 附 3 张已剥离 EXIF 并遮蔽输入法候选词的脱敏实测截图（`docs/assets/`），同步更新 `tests/verify.cjs` 校验规则。
+
 ## 2026-10-26：搬瓦工前置与 Windows 整机防直连
 
 - 记录搬瓦工 DC9 VPS 的 AnyTLS 部署：固定版本和校验和、TLS 证书固定、专用非 root 服务、systemd 自动恢复，以及只准许连接指定 SOCKS5 的服务器路由。
